@@ -1,0 +1,56 @@
+{
+  "name": "claude-project-init",
+  "version": "0.1.0",
+  "description": "AI-powered project initializer that reads product docs and generates CLAUDE.md",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "claude-project-init": "./dist/bin/claude-project-init.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node src/bin/claude-project-init.ts",
+    "lint": "eslint src/**/*.ts",
+    "test": "jest",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist",
+    "data"
+  ],
+  "keywords": [
+    "claude",
+    "ai",
+    "project-init",
+    "mcp",
+    "claude-md"
+  ],
+  "author": "laosi",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "chalk": "^5.3.0",
+    "cheerio": "^1.0.0",
+    "commander": "^12.1.0",
+    "inquirer": "^9.3.0",
+    "marked": "^14.0.0",
+    "ora": "^8.1.0",
+    "pdf-parse": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/inquirer": "^9.0.7",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^20.14.0",
+    "@types/pdf-parse": "^1.1.4",
+    "@typescript-eslint/eslint-plugin": "^7.13.0",
+    "@typescript-eslint/parser": "^7.13.0",
+    "eslint": "^8.57.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.4",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

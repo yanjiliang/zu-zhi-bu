@@ -1,0 +1,409 @@
+{
+  "version": "0.1.0",
+  "lastUpdated": "2026-03-10",
+  "mcpServers": [
+    {
+      "name": "filesystem",
+      "package": "@modelcontextprotocol/server-filesystem",
+      "description": "安全的文件系统操作，支持可配置的访问控制",
+      "tags": ["files", "filesystem", "official"],
+      "useCases": ["文件读写", "目录浏览", "文件搜索", "项目文件管理"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-filesystem", "${workspaceDir}"]
+      },
+      "projectTypes": ["Web", "CLI", "API", "FullStack", "Library"]
+    },
+    {
+      "name": "git",
+      "package": "@modelcontextprotocol/server-git",
+      "description": "Git 仓库读取、搜索和操作工具",
+      "tags": ["git", "vcs", "official"],
+      "useCases": ["版本控制", "代码历史查看", "分支管理", "diff 分析"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-git"]
+      },
+      "projectTypes": ["Web", "CLI", "API", "FullStack", "Library"]
+    },
+    {
+      "name": "fetch",
+      "package": "@modelcontextprotocol/server-fetch",
+      "description": "Web 内容获取和转换，为 LLM 优化输出",
+      "tags": ["web", "fetch", "http", "official"],
+      "useCases": ["URL 内容抓取", "API 调用", "网页内容提取", "文档获取"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-fetch"]
+      },
+      "projectTypes": ["Web", "API", "FullStack"]
+    },
+    {
+      "name": "memory",
+      "package": "@modelcontextprotocol/server-memory",
+      "description": "基于知识图谱的持久化记忆系统",
+      "tags": ["memory", "knowledge-graph", "official"],
+      "useCases": ["跨会话记忆", "知识管理", "实体关系存储", "上下文持久化"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-memory"]
+      },
+      "projectTypes": ["Web", "CLI", "API", "FullStack"]
+    },
+    {
+      "name": "sequential-thinking",
+      "package": "@modelcontextprotocol/server-sequential-thinking",
+      "description": "动态反思性问题求解，通过思维序列推进",
+      "tags": ["thinking", "reasoning", "official"],
+      "useCases": ["复杂推理", "分步思考", "问题分解", "决策辅助"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+      },
+      "projectTypes": ["Web", "CLI", "API", "FullStack", "Library"]
+    },
+    {
+      "name": "time",
+      "package": "@modelcontextprotocol/server-time",
+      "description": "时间和时区转换能力",
+      "tags": ["time", "timezone", "official"],
+      "useCases": ["时间查询", "时区转换", "日期计算"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-time"]
+      },
+      "projectTypes": ["Web", "API", "FullStack"]
+    },
+    {
+      "name": "everything",
+      "package": "@modelcontextprotocol/server-everything",
+      "description": "综合参考/测试服务器，包含提示、资源和工具",
+      "tags": ["testing", "reference", "official"],
+      "useCases": ["MCP 开发测试", "协议验证", "功能演示"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-everything"]
+      },
+      "projectTypes": ["Library"]
+    },
+    {
+      "name": "github",
+      "package": null,
+      "url": "https://api.githubcopilot.com/mcp/",
+      "transport": "http",
+      "description": "GitHub PR、Issue、代码审查和仓库管理",
+      "tags": ["github", "vcs", "collaboration", "ci-cd"],
+      "useCases": ["PR 管理", "Issue 跟踪", "代码审查", "仓库操作"],
+      "configTemplate": {
+        "type": "http",
+        "url": "https://api.githubcopilot.com/mcp/"
+      },
+      "projectTypes": ["Web", "CLI", "API", "FullStack", "Library"]
+    },
+    {
+      "name": "gitlab",
+      "package": "@modelcontextprotocol/server-gitlab",
+      "description": "GitLab 项目管理、MR 和 CI/CD 集成",
+      "tags": ["gitlab", "vcs", "collaboration", "ci-cd"],
+      "useCases": ["Merge Request 管理", "CI/CD 管道", "项目管理"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-gitlab"],
+        "env": {
+          "GITLAB_PERSONAL_ACCESS_TOKEN": "${GITLAB_TOKEN}",
+          "GITLAB_API_URL": "https://gitlab.com/api/v4"
+        }
+      },
+      "projectTypes": ["Web", "CLI", "API", "FullStack", "Library"]
+    },
+    {
+      "name": "linear",
+      "package": null,
+      "url": "https://mcp.linear.app/sse",
+      "transport": "sse",
+      "description": "Linear 项目管理、Issue 跟踪和团队协作",
+      "tags": ["project-management", "issue-tracking", "agile"],
+      "useCases": ["Issue 创建和管理", "项目进度跟踪", "敏捷开发工作流"],
+      "configTemplate": {
+        "type": "sse",
+        "url": "https://mcp.linear.app/sse"
+      },
+      "projectTypes": ["Web", "API", "FullStack"]
+    },
+    {
+      "name": "postgres",
+      "package": "@bytebase/dbhub",
+      "description": "PostgreSQL 数据库查询、Schema 浏览和数据管理",
+      "tags": ["database", "postgresql", "sql"],
+      "useCases": ["数据库查询", "Schema 管理", "数据分析", "SQL 调试"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@bytebase/dbhub", "--dsn", "${DATABASE_URL}"]
+      },
+      "projectTypes": ["API", "FullStack"]
+    },
+    {
+      "name": "sqlite",
+      "package": "@modelcontextprotocol/server-sqlite",
+      "description": "SQLite 数据库操作和查询",
+      "tags": ["database", "sqlite", "sql", "official"],
+      "useCases": ["轻量级数据存储", "本地数据库操作", "原型开发"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-sqlite", "${dbPath}"]
+      },
+      "projectTypes": ["CLI", "API", "FullStack"]
+    },
+    {
+      "name": "brave-search",
+      "package": "@modelcontextprotocol/server-brave-search",
+      "description": "Brave 搜索引擎 API，支持网页和新闻搜索",
+      "tags": ["search", "web", "official"],
+      "useCases": ["Web 搜索", "信息检索", "实时数据获取"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-brave-search"],
+        "env": {
+          "BRAVE_API_KEY": "${BRAVE_API_KEY}"
+        }
+      },
+      "projectTypes": ["Web", "API", "FullStack"]
+    },
+    {
+      "name": "playwright",
+      "package": "@playwright/mcp",
+      "description": "浏览器自动化测试，支持 Chromium、Firefox、WebKit",
+      "tags": ["browser", "testing", "automation", "e2e"],
+      "useCases": ["E2E 测试", "浏览器自动化", "截图生成", "Web 爬取"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@playwright/mcp@latest"]
+      },
+      "projectTypes": ["Web", "FullStack"]
+    },
+    {
+      "name": "puppeteer",
+      "package": "@modelcontextprotocol/server-puppeteer",
+      "description": "Chrome/Chromium 浏览器自动化，截图和 DOM 操作",
+      "tags": ["browser", "automation", "chrome", "official"],
+      "useCases": ["网页截图", "DOM 操作", "PDF 生成", "性能测试"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-puppeteer"]
+      },
+      "projectTypes": ["Web", "FullStack"]
+    },
+    {
+      "name": "notion",
+      "package": null,
+      "url": "https://mcp.notion.com/mcp",
+      "transport": "http",
+      "description": "Notion 工作区操作，页面和数据库管理",
+      "tags": ["notion", "docs", "knowledge-base", "collaboration"],
+      "useCases": ["文档管理", "知识库查询", "数据库操作", "内容创建"],
+      "configTemplate": {
+        "type": "http",
+        "url": "https://mcp.notion.com/mcp"
+      },
+      "projectTypes": ["Web", "API", "FullStack"]
+    },
+    {
+      "name": "sentry",
+      "package": null,
+      "url": "https://mcp.sentry.dev/mcp",
+      "transport": "http",
+      "description": "Sentry 错误监控和调试，查看异常堆栈和趋势",
+      "tags": ["monitoring", "error-tracking", "debugging"],
+      "useCases": ["生产错误排查", "异常堆栈分析", "错误趋势监控", "部署影响分析"],
+      "configTemplate": {
+        "type": "http",
+        "url": "https://mcp.sentry.dev/mcp"
+      },
+      "projectTypes": ["Web", "API", "FullStack"]
+    },
+    {
+      "name": "figma",
+      "package": null,
+      "transport": "http",
+      "description": "Figma 设计文件交互，组件和样式提取",
+      "tags": ["design", "figma", "ui", "collaboration"],
+      "useCases": ["设计稿转代码", "组件提取", "样式同步", "设计审查"],
+      "configTemplate": {
+        "type": "http",
+        "url": "${FIGMA_MCP_URL}"
+      },
+      "projectTypes": ["Web", "FullStack"]
+    },
+    {
+      "name": "slack",
+      "package": null,
+      "transport": "http",
+      "description": "Slack 消息发送、频道管理和工作区交互",
+      "tags": ["slack", "messaging", "collaboration"],
+      "useCases": ["消息发送", "频道管理", "通知推送", "团队协作"],
+      "configTemplate": {
+        "type": "http",
+        "url": "${SLACK_MCP_URL}"
+      },
+      "projectTypes": ["Web", "API", "FullStack"]
+    },
+    {
+      "name": "actionkit-paragon",
+      "package": null,
+      "url": "https://github.com/useparagon/paragon-mcp",
+      "description": "连接 130+ SaaS 集成（Slack、Salesforce、Gmail 等）",
+      "tags": ["integration", "saas", "automation"],
+      "useCases": ["多平台集成", "工作流自动化", "SaaS 连接"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@anthropic-ai/paragon-mcp"]
+      },
+      "projectTypes": ["API", "FullStack"]
+    },
+    {
+      "name": "21st-dev-magic",
+      "package": null,
+      "url": "https://github.com/21st-dev/magic-mcp",
+      "description": "AI 驱动的 UI 组件创建，灵感来自设计工程师",
+      "tags": ["ui", "components", "design", "frontend"],
+      "useCases": ["UI 组件生成", "设计转代码", "组件库构建"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@21st-dev/magic-mcp"]
+      },
+      "projectTypes": ["Web", "FullStack"]
+    },
+    {
+      "name": "aiven",
+      "package": null,
+      "url": "https://github.com/Aiven-Open/mcp-aiven",
+      "description": "管理 Aiven 云服务：PostgreSQL、Kafka、ClickHouse、OpenSearch",
+      "tags": ["database", "cloud", "kafka", "clickhouse"],
+      "useCases": ["云数据库管理", "Kafka 操作", "ClickHouse 查询"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@aiven/mcp-server"],
+        "env": {
+          "AIVEN_TOKEN": "${AIVEN_TOKEN}"
+        }
+      },
+      "projectTypes": ["API", "FullStack"]
+    },
+    {
+      "name": "agentql",
+      "package": null,
+      "url": "https://github.com/tinyfish-io/agentql-mcp",
+      "description": "从非结构化 Web 内容提取结构化数据",
+      "tags": ["scraping", "data-extraction", "web"],
+      "useCases": ["网页数据提取", "结构化数据抓取", "内容解析"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@agentql/mcp-server"],
+        "env": {
+          "AGENTQL_API_KEY": "${AGENTQL_API_KEY}"
+        }
+      },
+      "projectTypes": ["Web", "API", "FullStack"]
+    },
+    {
+      "name": "agentops",
+      "package": null,
+      "url": "https://github.com/AgentOps-AI/agentops-mcp",
+      "description": "AI Agent 可观测性和追踪调试工具",
+      "tags": ["observability", "debugging", "ai-agent"],
+      "useCases": ["Agent 调试", "性能追踪", "行为分析"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@agentops/mcp-server"],
+        "env": {
+          "AGENTOPS_API_KEY": "${AGENTOPS_API_KEY}"
+        }
+      },
+      "projectTypes": ["API", "FullStack"]
+    },
+    {
+      "name": "2slides",
+      "package": null,
+      "url": "https://github.com/2slides/2slides-mcp",
+      "description": "将内容转换为演示文稿/PPT 幻灯片",
+      "tags": ["presentation", "slides", "pptx"],
+      "useCases": ["演示文稿生成", "内容转 PPT", "幻灯片设计"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@2slides/mcp-server"]
+      },
+      "projectTypes": ["Web", "FullStack"]
+    },
+    {
+      "name": "apollo-graphql",
+      "package": null,
+      "url": "https://github.com/apollographql/mcp-server",
+      "description": "将 GraphQL API 连接到 AI Agent",
+      "tags": ["graphql", "api", "apollo"],
+      "useCases": ["GraphQL 查询", "API Schema 浏览", "数据获取"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@apollo/mcp-server"],
+        "env": {
+          "APOLLO_KEY": "${APOLLO_KEY}"
+        }
+      },
+      "projectTypes": ["API", "FullStack"]
+    },
+    {
+      "name": "tavily",
+      "package": null,
+      "description": "AI 优化搜索 API，为 LLM 设计的搜索引擎",
+      "tags": ["search", "ai", "research"],
+      "useCases": ["深度研究搜索", "事实验证", "信息收集"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@tavily/mcp-server"],
+        "env": {
+          "TAVILY_API_KEY": "${TAVILY_API_KEY}"
+        }
+      },
+      "projectTypes": ["Web", "API", "FullStack"]
+    },
+    {
+      "name": "jira",
+      "package": null,
+      "description": "Atlassian Jira Issue 跟踪和项目管理",
+      "tags": ["project-management", "issue-tracking", "jira", "atlassian"],
+      "useCases": ["Issue 管理", "Sprint 规划", "项目跟踪", "工作流自动化"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@anthropic-ai/jira-mcp"],
+        "env": {
+          "JIRA_URL": "${JIRA_URL}",
+          "JIRA_TOKEN": "${JIRA_TOKEN}"
+        }
+      },
+      "projectTypes": ["Web", "API", "FullStack"]
+    },
+    {
+      "name": "mysql",
+      "package": null,
+      "description": "MySQL 数据库查询和管理",
+      "tags": ["database", "mysql", "sql"],
+      "useCases": ["MySQL 数据库查询", "Schema 浏览", "数据分析"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@bytebase/dbhub", "--dsn", "mysql://${MYSQL_USER}:${MYSQL_PASS}@${MYSQL_HOST}:3306/${MYSQL_DB}"]
+      },
+      "projectTypes": ["API", "FullStack"]
+    },
+    {
+      "name": "airwallex",
+      "package": "@airwallex/developer-mcp",
+      "description": "Airwallex 支付 API 集成开发辅助",
+      "tags": ["payments", "fintech", "api"],
+      "useCases": ["支付集成", "API 开发辅助", "支付流程测试"],
+      "configTemplate": {
+        "command": "npx",
+        "args": ["-y", "@airwallex/developer-mcp"]
+      },
+      "projectTypes": ["API", "FullStack"]
+    }
+  ]
+}

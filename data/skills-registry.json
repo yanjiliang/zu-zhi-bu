@@ -1,0 +1,178 @@
+{
+  "version": "0.1.0",
+  "lastUpdated": "2026-03-10",
+  "skills": [
+    {
+      "name": "simplify",
+      "description": "审查最近修改的代码，检查复用性、质量和效率问题，然后自动修复。运行三个并行审查代理（代码复用、代码质量、效率），汇总发现并应用修复。",
+      "triggerKeywords": ["simplify", "refactor", "review", "code quality", "clean up", "优化", "简化", "重构"],
+      "source": "bundled",
+      "category": "development",
+      "invocation": "/simplify"
+    },
+    {
+      "name": "batch",
+      "description": "编排大规模并行代码变更。分析代码库，将工作分解为 5-30 个独立单元，每个单元在独立 git worktree 中由独立 Agent 执行，完成后创建 PR。",
+      "triggerKeywords": ["batch", "mass change", "migrate", "大规模修改", "批量", "迁移"],
+      "source": "bundled",
+      "category": "development",
+      "invocation": "/batch"
+    },
+    {
+      "name": "debug",
+      "description": "通过读取会话调试日志来排查当前 Claude Code 会话的问题。",
+      "triggerKeywords": ["debug", "troubleshoot", "session", "调试", "排查"],
+      "source": "bundled",
+      "category": "development",
+      "invocation": "/debug"
+    },
+    {
+      "name": "loop",
+      "description": "按设定间隔重复运行提示或命令（如轮询部署状态、监控 PR）。",
+      "triggerKeywords": ["loop", "poll", "repeat", "interval", "schedule", "轮询", "定时"],
+      "source": "bundled",
+      "category": "automation",
+      "invocation": "/loop"
+    },
+    {
+      "name": "claude-api",
+      "description": "加载 Claude API 参考材料（Python、TypeScript、Java、Go 等），涵盖 tool use、streaming、batches、structured outputs 等。当代码导入 anthropic SDK 时自动激活。",
+      "triggerKeywords": ["claude api", "anthropic", "sdk", "tool use", "streaming"],
+      "source": "bundled",
+      "category": "development",
+      "invocation": "/claude-api"
+    },
+    {
+      "name": "skill-creator",
+      "description": "创建新 Skills 的元技能，帮助用户快速构建符合 SKILL.md 规范的技能。",
+      "triggerKeywords": ["create skill", "new skill", "skill template", "创建技能"],
+      "source": "anthropic-official",
+      "category": "development",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/skill-creator"
+    },
+    {
+      "name": "mcp-builder",
+      "description": "构建 MCP Server 的技能，提供模板和最佳实践指导。",
+      "triggerKeywords": ["mcp", "mcp server", "build mcp", "create server", "构建 MCP"],
+      "source": "anthropic-official",
+      "category": "development",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/mcp-builder"
+    },
+    {
+      "name": "webapp-testing",
+      "description": "Web 应用测试技能，支持自动化测试策略和执行。",
+      "triggerKeywords": ["test", "testing", "e2e", "webapp", "web test", "测试"],
+      "source": "anthropic-official",
+      "category": "development",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/webapp-testing"
+    },
+    {
+      "name": "frontend-design",
+      "description": "前端 UI 设计技能，生成美观、响应式的界面组件。",
+      "triggerKeywords": ["frontend", "ui", "design", "component", "前端", "界面设计"],
+      "source": "anthropic-official",
+      "category": "creative-design",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/frontend-design"
+    },
+    {
+      "name": "canvas-design",
+      "description": "Canvas 图形设计技能，创建基于 HTML Canvas 的可视化和图形。",
+      "triggerKeywords": ["canvas", "graphics", "visualization", "画布", "图形"],
+      "source": "anthropic-official",
+      "category": "creative-design",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/canvas-design"
+    },
+    {
+      "name": "algorithmic-art",
+      "description": "算法艺术生成技能，通过代码创建数学和算法驱动的视觉艺术作品。",
+      "triggerKeywords": ["art", "algorithmic", "generative", "visual", "算法艺术", "生成艺术"],
+      "source": "anthropic-official",
+      "category": "creative-design",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/algorithmic-art"
+    },
+    {
+      "name": "theme-factory",
+      "description": "主题工厂技能，批量生成和管理 UI 主题（配色方案、排版等）。",
+      "triggerKeywords": ["theme", "color scheme", "dark mode", "light mode", "主题", "配色"],
+      "source": "anthropic-official",
+      "category": "creative-design",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/theme-factory"
+    },
+    {
+      "name": "web-artifacts-builder",
+      "description": "Web 交互组件构建技能，创建自包含的交互式 HTML 组件。",
+      "triggerKeywords": ["artifact", "interactive", "html", "web component", "组件"],
+      "source": "anthropic-official",
+      "category": "creative-design",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/web-artifacts-builder"
+    },
+    {
+      "name": "brand-guidelines",
+      "description": "品牌指南管理技能，帮助建立和维护一致的品牌视觉和语言规范。",
+      "triggerKeywords": ["brand", "guidelines", "style guide", "品牌", "规范"],
+      "source": "anthropic-official",
+      "category": "enterprise",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/brand-guidelines"
+    },
+    {
+      "name": "internal-comms",
+      "description": "内部沟通技能，协助撰写公司内部公告、邮件和沟通材料。",
+      "triggerKeywords": ["internal", "communication", "announcement", "memo", "内部沟通", "公告"],
+      "source": "anthropic-official",
+      "category": "enterprise",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/internal-comms"
+    },
+    {
+      "name": "slack-gif-creator",
+      "description": "Slack GIF 创建技能，生成用于 Slack 沟通的自定义 GIF 动画。",
+      "triggerKeywords": ["slack", "gif", "animation", "meme"],
+      "source": "anthropic-official",
+      "category": "enterprise",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/slack-gif-creator"
+    },
+    {
+      "name": "doc-coauthoring",
+      "description": "文档协作编写技能，支持与 AI 协同撰写和编辑文档。",
+      "triggerKeywords": ["document", "writing", "coauthor", "draft", "文档", "写作", "协作"],
+      "source": "anthropic-official",
+      "category": "document",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/doc-coauthoring"
+    },
+    {
+      "name": "docx",
+      "description": "Word 文档（.docx）生成技能，创建格式化的 Word 文档。需要授权许可。",
+      "triggerKeywords": ["docx", "word", "document", "Word 文档"],
+      "source": "anthropic-official",
+      "category": "document",
+      "license": "source-available",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/docx"
+    },
+    {
+      "name": "pdf",
+      "description": "PDF 文档处理技能，创建和操作 PDF 文件。需要授权许可。",
+      "triggerKeywords": ["pdf", "PDF 文档"],
+      "source": "anthropic-official",
+      "category": "document",
+      "license": "source-available",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/pdf"
+    },
+    {
+      "name": "pptx",
+      "description": "PowerPoint 演示文稿（.pptx）生成技能，创建格式化的幻灯片。需要授权许可。",
+      "triggerKeywords": ["pptx", "powerpoint", "presentation", "slides", "演示文稿", "幻灯片"],
+      "source": "anthropic-official",
+      "category": "document",
+      "license": "source-available",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/pptx"
+    },
+    {
+      "name": "xlsx",
+      "description": "Excel 表格（.xlsx）生成技能，创建格式化的电子表格。需要授权许可。",
+      "triggerKeywords": ["xlsx", "excel", "spreadsheet", "表格", "电子表格"],
+      "source": "anthropic-official",
+      "category": "document",
+      "license": "source-available",
+      "repository": "https://github.com/anthropics/skills/tree/main/skills/xlsx"
+    }
+  ]
+}
