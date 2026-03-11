@@ -31,6 +31,10 @@ export declare class ArchitectureAnalyzer implements IArchitectureAnalyzer {
      */
     analyze(document: ProductDocument): Promise<ProjectAnalysis>;
     /**
+     * 校验 API 返回的分析结果是否包含必需字段
+     */
+    private validateAnalysisResult;
+    /**
      * 构建发送给 API 的文档摘要
      */
     private buildDocumentSummary;

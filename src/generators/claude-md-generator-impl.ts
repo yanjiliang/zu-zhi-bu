@@ -3,6 +3,7 @@ import * as path from 'path';
 import {
   ClaudeMdConfig,
   ClaudeMdSection,
+  Feature,
   MCPServer,
   Skill,
   TechStackCategory,
@@ -142,9 +143,14 @@ export class ClaudeMdGenerator implements IClaudeMdGenerator {
    * 写入 CLAUDE.md 到指定路径
    */
   async writeToFile(content: string, outputPath: string): Promise<void> {
-    const dir = path.dirname(outputPath);
+    const resolvedPath = path.resolve(outputPath);
+    const cwd = process.cwd();
+    if (!resolvedPath.startsWith(cwd + path.sep) && resolvedPath !== cwd) {
+      throw new Error(`输出路径 "${resolvedPath}" 不在当前工作目录 "${cwd}" 内，拒绝写入`);
+    }
+    const dir = path.dirname(resolvedPath);
     await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(outputPath, content, 'utf-8');
+    await fs.writeFile(resolvedPath, content, 'utf-8');
   }
 
   // ============================================================
@@ -169,7 +175,7 @@ export class ClaudeMdGenerator implements IClaudeMdGenerator {
     ].join('\n');
   }
 
-  private buildTechStackSection(techStack: Record<TechStackCategory, TechStackOption>): string {
+  private buildTechStackSection(techStack: Partial<Record<TechStackCategory, TechStackOption>>): string {
     const lines: string[] = [];
     const categoryLabels: Record<TechStackCategory, string> = {
       [TechStackCategory.Frontend]: '前端',
@@ -189,7 +195,7 @@ export class ClaudeMdGenerator implements IClaudeMdGenerator {
     return lines.join('\n');
   }
 
-  private buildFeaturesSection(features: { name: string; description: string; priority: string }[]): string {
+  private buildFeaturesSection(features: Feature[]): string {
     const grouped: Record<string, typeof features> = { high: [], medium: [], low: [] };
     for (const f of features) {
       (grouped[f.priority] ?? grouped['medium']).push(f);
@@ -213,7 +219,7 @@ export class ClaudeMdGenerator implements IClaudeMdGenerator {
   }
 
   private buildDevEnvironmentSection(
-    techStack: Record<TechStackCategory, TechStackOption>,
+    techStack: Partial<Record<TechStackCategory, TechStackOption>>,
     projectType: ProjectType,
   ): string {
     const lines: string[] = [];
@@ -232,7 +238,9 @@ export class ClaudeMdGenerator implements IClaudeMdGenerator {
       lines.push('# 启动开发服务器');
       lines.push('npm run dev');
       lines.push('```');
-    } else if (isPython) {
+    }
+
+    if (isPython) {
       lines.push('```bash');
       lines.push('# 创建虚拟环境');
       lines.push('python -m venv venv');
@@ -294,7 +302,7 @@ export class ClaudeMdGenerator implements IClaudeMdGenerator {
   }
 
   private buildCodingConventions(
-    techStack: Record<TechStackCategory, TechStackOption>,
+    techStack: Partial<Record<TechStackCategory, TechStackOption>>,
     projectType: ProjectType,
   ): string {
     const lines: string[] = [];
@@ -330,7 +338,7 @@ export class ClaudeMdGenerator implements IClaudeMdGenerator {
   }
 
   private buildCommandsSection(
-    techStack: Record<TechStackCategory, TechStackOption>,
+    techStack: Partial<Record<TechStackCategory, TechStackOption>>,
     projectType: ProjectType,
   ): string {
     const lines: string[] = [];
@@ -410,7 +418,7 @@ export class ClaudeMdGenerator implements IClaudeMdGenerator {
 
   private getProjectStructureHint(
     projectType: ProjectType,
-    techStack: Record<TechStackCategory, TechStackOption>,
+    techStack: Partial<Record<TechStackCategory, TechStackOption>>,
   ): string {
     const frontend = techStack[TechStackCategory.Frontend];
 

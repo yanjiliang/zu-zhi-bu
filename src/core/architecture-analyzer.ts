@@ -120,8 +120,50 @@ export class ArchitectureAnalyzer implements IArchitectureAnalyzer {
     }
 
     const jsonText = this.extractJSON(textContent.text);
-    const analysis = JSON.parse(jsonText) as ProjectAnalysis;
-    return analysis;
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(jsonText);
+    } catch (e) {
+      const preview = jsonText.slice(0, 200);
+      throw new Error(
+        `Failed to parse JSON from API response: ${e instanceof Error ? e.message : String(e)}\nResponse preview: ${preview}`
+      );
+    }
+
+    this.validateAnalysisResult(parsed);
+    return parsed as ProjectAnalysis;
+  }
+
+  /**
+   * 校验 API 返回的分析结果是否包含必需字段
+   */
+  private validateAnalysisResult(data: unknown): void {
+    if (typeof data !== 'object' || data === null) {
+      throw new Error('Analysis result is not an object');
+    }
+
+    const obj = data as Record<string, unknown>;
+    const requiredFields = ['projectType', 'features', 'architectureOptions', 'recommendedStack'];
+    const missingFields = requiredFields.filter((field) => !(field in obj));
+
+    if (missingFields.length > 0) {
+      throw new Error(
+        `Analysis result is missing required fields: ${missingFields.join(', ')}`
+      );
+    }
+
+    if (!Array.isArray(obj.features)) {
+      throw new Error('Analysis result "features" must be an array');
+    }
+
+    if (!Array.isArray(obj.architectureOptions)) {
+      throw new Error('Analysis result "architectureOptions" must be an array');
+    }
+
+    if (typeof obj.recommendedStack !== 'object' || obj.recommendedStack === null) {
+      throw new Error('Analysis result "recommendedStack" must be an object');
+    }
   }
 
   /**
@@ -129,21 +171,32 @@ export class ArchitectureAnalyzer implements IArchitectureAnalyzer {
    */
   private buildDocumentSummary(document: ProductDocument): string {
     const parts: string[] = [];
+    const MAX_TOTAL_LENGTH = 30000;
 
     if (document.title) {
       parts.push(`# ${document.title}\n`);
     }
 
     if (document.sections.length > 0) {
+      let totalLength = parts.join('\n').length;
       for (const section of document.sections) {
         const prefix = '#'.repeat(Math.min(section.level + 1, 6));
+        const sectionParts: string[] = [];
         if (section.heading) {
-          parts.push(`${prefix} ${section.heading}`);
+          sectionParts.push(`${prefix} ${section.heading}`);
         }
         if (section.content) {
-          parts.push(section.content);
+          sectionParts.push(section.content);
         }
-        parts.push('');
+        sectionParts.push('');
+
+        const sectionText = sectionParts.join('\n');
+        if (totalLength + sectionText.length > MAX_TOTAL_LENGTH) {
+          parts.push('\n[... 内容已截断 ...]');
+          break;
+        }
+        parts.push(sectionText);
+        totalLength += sectionText.length;
       }
     } else {
       // 如果没有章节，直接使用原始内容（截断到合理长度）

@@ -1,6 +1,5 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { marked } from 'marked';
 import * as cheerio from 'cheerio';
 import pdfParse from 'pdf-parse';
 import { ProductDocument, DocumentFormat, DocumentSection } from '../types';
@@ -9,7 +8,7 @@ import { ProductDocument, DocumentFormat, DocumentSection } from '../types';
  * 文档解析器接口
  */
 export interface IDocumentParser {
-  parse(filePath: string): Promise<ProductDocument>;
+  parse(input: string): Promise<ProductDocument>;
   detectFormat(filePath: string): DocumentFormat;
   isSupported(filePath: string): boolean;
 }
@@ -121,12 +120,64 @@ export class DocumentParser implements IDocumentParser {
    * 解析 URL（HTML 页面）
    */
   async parseURL(url: string): Promise<ProductDocument> {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch URL: ${url} (${response.status})`);
+    // URL 安全校验
+    const parsed = new URL(url);
+
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error(`Unsupported URL scheme: ${parsed.protocol} (only http/https allowed)`);
     }
-    const html = await response.text();
-    return this.parseHTMLContent(html, { sourceUrl: url });
+
+    const hostname = parsed.hostname.toLowerCase();
+    if (this.isPrivateHost(hostname)) {
+      throw new Error(`Access to private/internal addresses is not allowed: ${hostname}`);
+    }
+
+    // 使用 AbortController 设置 30 秒超时
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch URL: ${url} (${response.status})`);
+      }
+
+      // 检查响应大小（10MB 限制）
+      const contentLength = response.headers.get('content-length');
+      const MAX_SIZE = 10 * 1024 * 1024;
+      if (contentLength && parseInt(contentLength, 10) > MAX_SIZE) {
+        throw new Error(`Response too large: ${contentLength} bytes (limit: ${MAX_SIZE} bytes)`);
+      }
+
+      const html = await response.text();
+      return this.parseHTMLContent(html, { sourceUrl: url });
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  /**
+   * 检查是否为内网/私有地址
+   */
+  private isPrivateHost(hostname: string): boolean {
+    if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1') {
+      return true;
+    }
+
+    // 检查私有 IP 段
+    const parts = hostname.split('.').map(Number);
+    if (parts.length === 4 && parts.every((p) => !isNaN(p))) {
+      // 10.x.x.x
+      if (parts[0] === 10) return true;
+      // 172.16.0.0 - 172.31.255.255
+      if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
+      // 192.168.x.x
+      if (parts[0] === 192 && parts[1] === 168) return true;
+      // 169.254.x.x (link-local)
+      if (parts[0] === 169 && parts[1] === 254) return true;
+    }
+
+    return false;
   }
 
   /**

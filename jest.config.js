@@ -4,18 +4,8 @@ module.exports = {
   testEnvironment: 'node',
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.ts'],
-  moduleNameMapper: {
-    '^@/(.*)$': '<rootDir>/src/$1',
-  },
   transform: {
-    '^.+\\.tsx?$': [
-      'ts-jest',
-      {
-        diagnostics: {
-          ignoreDiagnostics: [2694, 2307],
-        },
-      },
-    ],
+    '^.+\\.tsx?$': 'ts-jest',
   },
   collectCoverageFrom: [
     'src/**/*.ts',

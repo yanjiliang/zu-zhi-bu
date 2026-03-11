@@ -156,7 +156,7 @@ class TestMCPMatcher implements IMCPMatcher {
 
   async match(analysis: ProjectAnalysis): Promise<MCPServer[]> {
     return this.servers.filter((s) =>
-      s.projectTypes.includes(analysis.projectType)
+      s.projectTypes?.includes(analysis.projectType)
     );
   }
 

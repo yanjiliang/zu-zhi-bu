@@ -1,6 +1,6 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { Skill, ProjectAnalysis, UserSelections } from '../types';
+import { Skill, ProjectAnalysis, UserSelections, ProjectType, TechStackCategory } from '../types';
 import { ISkillsMatcher } from './skills-matcher';
 
 /**
@@ -28,6 +28,7 @@ interface ScoredSkill {
 export class SkillsMatcher implements ISkillsMatcher {
   private skills: Skill[] = [];
   private registryPath: string;
+  private loadingPromise: Promise<void> | null = null;
 
   constructor(registryPath?: string) {
     this.registryPath = registryPath ?? path.resolve(
@@ -39,9 +40,38 @@ export class SkillsMatcher implements ISkillsMatcher {
    * 从 JSON 文件加载 Skills 注册表
    */
   async loadRegistry(): Promise<void> {
-    const raw = await fs.readFile(this.registryPath, 'utf-8');
-    const registry: SkillsRegistry = JSON.parse(raw);
-    this.skills = registry.skills ?? [];
+    if (this.loadingPromise) {
+      return this.loadingPromise;
+    }
+    this.loadingPromise = this._doLoadRegistry();
+    try {
+      await this.loadingPromise;
+    } catch (err) {
+      this.loadingPromise = null;
+      throw err;
+    }
+  }
+
+  private async _doLoadRegistry(): Promise<void> {
+    let raw: string;
+    try {
+      raw = await fs.readFile(this.registryPath, 'utf-8');
+    } catch (err) {
+      throw new Error(`无法读取 Skills 注册表文件 "${this.registryPath}": ${(err as Error).message}`);
+    }
+
+    let registry: SkillsRegistry;
+    try {
+      registry = JSON.parse(raw);
+    } catch (err) {
+      throw new Error(`Skills 注册表 JSON 解析失败 "${this.registryPath}": ${(err as Error).message}`);
+    }
+
+    if (!registry.skills || !Array.isArray(registry.skills)) {
+      throw new Error(`Skills 注册表格式无效: 缺少 "skills" 数组`);
+    }
+
+    this.skills = registry.skills;
   }
 
   /**
@@ -49,14 +79,14 @@ export class SkillsMatcher implements ISkillsMatcher {
    */
   async match(
     analysis: ProjectAnalysis,
-    _selections: Partial<UserSelections>,
+    selections: Partial<UserSelections>,
   ): Promise<Skill[]> {
     if (this.skills.length === 0) {
       await this.loadRegistry();
     }
 
     const scored = this.skills
-      .map((skill) => this.scoreSkill(skill, analysis))
+      .map((skill) => this.scoreSkill(skill, analysis, selections))
       .filter((s) => s.score > 0)
       .sort((a, b) => b.score - a.score);
 
@@ -76,6 +106,7 @@ export class SkillsMatcher implements ISkillsMatcher {
   private scoreSkill(
     skill: Skill,
     analysis: ProjectAnalysis,
+    selections: Partial<UserSelections>,
   ): ScoredSkill {
     let score = 0;
     const matchReasons: string[] = [];
@@ -87,12 +118,12 @@ export class SkillsMatcher implements ISkillsMatcher {
     }
 
     // 2. 类别匹配项目类型 (+8)
-    const categoryProjectTypeMap: Record<string, string[]> = {
-      'development': ['web', 'mobile', 'cli', 'api', 'library', 'fullstack'],
-      'creative-design': ['web', 'fullstack', 'mobile'],
-      'document': ['web', 'mobile', 'cli', 'api', 'library', 'fullstack', 'other'],
-      'enterprise': ['web', 'fullstack', 'api'],
-      'automation': ['web', 'mobile', 'cli', 'api', 'library', 'fullstack'],
+    const categoryProjectTypeMap: Record<string, ProjectType[]> = {
+      'development': [ProjectType.Web, ProjectType.Mobile, ProjectType.CLI, ProjectType.API, ProjectType.Library, ProjectType.FullStack],
+      'creative-design': [ProjectType.Web, ProjectType.FullStack, ProjectType.Mobile],
+      'document': [ProjectType.Web, ProjectType.Mobile, ProjectType.CLI, ProjectType.API, ProjectType.Library, ProjectType.FullStack, ProjectType.Other],
+      'enterprise': [ProjectType.Web, ProjectType.FullStack, ProjectType.API],
+      'automation': [ProjectType.Web, ProjectType.Mobile, ProjectType.CLI, ProjectType.API, ProjectType.Library, ProjectType.FullStack],
     };
     const applicableTypes = categoryProjectTypeMap[skill.category] ?? [];
     if (applicableTypes.includes(analysis.projectType)) {
@@ -111,7 +142,24 @@ export class SkillsMatcher implements ISkillsMatcher {
       }
     }
 
-    // 4. 特定技能对特定项目类型的加分
+    // 4. 用户选定的技术栈匹配触发关键词 (+4 per match)
+    if (selections.techStack) {
+      for (const category of Object.values(TechStackCategory)) {
+        const option = selections.techStack[category];
+        if (option) {
+          const techName = option.name.toLowerCase();
+          for (const keyword of skill.triggerKeywords ?? []) {
+            if (techName.includes(keyword.toLowerCase()) || keyword.toLowerCase().includes(techName)) {
+              score += 4;
+              matchReasons.push(`技术栈匹配: ${option.name} → ${keyword}`);
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    // 5. 特定技能对特定项目类型的加分
     score += this.getSpecificBonus(skill, analysis);
 
     return { skill, score, matchReasons };

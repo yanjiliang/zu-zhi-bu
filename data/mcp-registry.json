@@ -12,7 +12,7 @@
         "command": "npx",
         "args": ["-y", "@modelcontextprotocol/server-filesystem", "${workspaceDir}"]
       },
-      "projectTypes": ["Web", "CLI", "API", "FullStack", "Library"]
+      "projectTypes": ["web", "cli", "api", "fullstack", "library"]
     },
     {
       "name": "git",
@@ -24,7 +24,7 @@
         "command": "npx",
         "args": ["-y", "@modelcontextprotocol/server-git"]
       },
-      "projectTypes": ["Web", "CLI", "API", "FullStack", "Library"]
+      "projectTypes": ["web", "cli", "api", "fullstack", "library"]
     },
     {
       "name": "fetch",
@@ -36,7 +36,7 @@
         "command": "npx",
         "args": ["-y", "@modelcontextprotocol/server-fetch"]
       },
-      "projectTypes": ["Web", "API", "FullStack"]
+      "projectTypes": ["web", "api", "fullstack"]
     },
     {
       "name": "memory",
@@ -48,7 +48,7 @@
         "command": "npx",
         "args": ["-y", "@modelcontextprotocol/server-memory"]
       },
-      "projectTypes": ["Web", "CLI", "API", "FullStack"]
+      "projectTypes": ["web", "cli", "api", "fullstack"]
     },
     {
       "name": "sequential-thinking",
@@ -60,7 +60,7 @@
         "command": "npx",
         "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
       },
-      "projectTypes": ["Web", "CLI", "API", "FullStack", "Library"]
+      "projectTypes": ["web", "cli", "api", "fullstack", "library"]
     },
     {
       "name": "time",
@@ -72,7 +72,7 @@
         "command": "npx",
         "args": ["-y", "@modelcontextprotocol/server-time"]
       },
-      "projectTypes": ["Web", "API", "FullStack"]
+      "projectTypes": ["web", "api", "fullstack"]
     },
     {
       "name": "everything",
@@ -84,7 +84,7 @@
         "command": "npx",
         "args": ["-y", "@modelcontextprotocol/server-everything"]
       },
-      "projectTypes": ["Library"]
+      "projectTypes": ["library"]
     },
     {
       "name": "github",
@@ -98,7 +98,7 @@
         "type": "http",
         "url": "https://api.githubcopilot.com/mcp/"
       },
-      "projectTypes": ["Web", "CLI", "API", "FullStack", "Library"]
+      "projectTypes": ["web", "cli", "api", "fullstack", "library"]
     },
     {
       "name": "gitlab",
@@ -114,7 +114,7 @@
           "GITLAB_API_URL": "https://gitlab.com/api/v4"
         }
       },
-      "projectTypes": ["Web", "CLI", "API", "FullStack", "Library"]
+      "projectTypes": ["web", "cli", "api", "fullstack", "library"]
     },
     {
       "name": "linear",
@@ -128,7 +128,7 @@
         "type": "sse",
         "url": "https://mcp.linear.app/sse"
       },
-      "projectTypes": ["Web", "API", "FullStack"]
+      "projectTypes": ["web", "api", "fullstack"]
     },
     {
       "name": "postgres",
@@ -140,7 +140,7 @@
         "command": "npx",
         "args": ["-y", "@bytebase/dbhub", "--dsn", "${DATABASE_URL}"]
       },
-      "projectTypes": ["API", "FullStack"]
+      "projectTypes": ["api", "fullstack"]
     },
     {
       "name": "sqlite",
@@ -152,7 +152,7 @@
         "command": "npx",
         "args": ["-y", "@modelcontextprotocol/server-sqlite", "${dbPath}"]
       },
-      "projectTypes": ["CLI", "API", "FullStack"]
+      "projectTypes": ["cli", "api", "fullstack"]
     },
     {
       "name": "brave-search",
@@ -167,7 +167,7 @@
           "BRAVE_API_KEY": "${BRAVE_API_KEY}"
         }
       },
-      "projectTypes": ["Web", "API", "FullStack"]
+      "projectTypes": ["web", "api", "fullstack"]
     },
     {
       "name": "playwright",
@@ -179,7 +179,7 @@
         "command": "npx",
         "args": ["-y", "@playwright/mcp@latest"]
       },
-      "projectTypes": ["Web", "FullStack"]
+      "projectTypes": ["web", "fullstack"]
     },
     {
       "name": "puppeteer",
@@ -191,7 +191,7 @@
         "command": "npx",
         "args": ["-y", "@modelcontextprotocol/server-puppeteer"]
       },
-      "projectTypes": ["Web", "FullStack"]
+      "projectTypes": ["web", "fullstack"]
     },
     {
       "name": "notion",
@@ -205,7 +205,7 @@
         "type": "http",
         "url": "https://mcp.notion.com/mcp"
       },
-      "projectTypes": ["Web", "API", "FullStack"]
+      "projectTypes": ["web", "api", "fullstack"]
     },
     {
       "name": "sentry",
@@ -219,7 +219,7 @@
         "type": "http",
         "url": "https://mcp.sentry.dev/mcp"
       },
-      "projectTypes": ["Web", "API", "FullStack"]
+      "projectTypes": ["web", "api", "fullstack"]
     },
     {
       "name": "figma",
@@ -232,7 +232,7 @@
         "type": "http",
         "url": "${FIGMA_MCP_URL}"
       },
-      "projectTypes": ["Web", "FullStack"]
+      "projectTypes": ["web", "fullstack"]
     },
     {
       "name": "slack",
@@ -245,7 +245,7 @@
         "type": "http",
         "url": "${SLACK_MCP_URL}"
       },
-      "projectTypes": ["Web", "API", "FullStack"]
+      "projectTypes": ["web", "api", "fullstack"]
     },
     {
       "name": "actionkit-paragon",
@@ -258,7 +258,7 @@
         "command": "npx",
         "args": ["-y", "@anthropic-ai/paragon-mcp"]
       },
-      "projectTypes": ["API", "FullStack"]
+      "projectTypes": ["api", "fullstack"]
     },
     {
       "name": "21st-dev-magic",
@@ -271,7 +271,7 @@
         "command": "npx",
         "args": ["-y", "@21st-dev/magic-mcp"]
       },
-      "projectTypes": ["Web", "FullStack"]
+      "projectTypes": ["web", "fullstack"]
     },
     {
       "name": "aiven",
@@ -287,7 +287,7 @@
           "AIVEN_TOKEN": "${AIVEN_TOKEN}"
         }
       },
-      "projectTypes": ["API", "FullStack"]
+      "projectTypes": ["api", "fullstack"]
     },
     {
       "name": "agentql",
@@ -303,7 +303,7 @@
           "AGENTQL_API_KEY": "${AGENTQL_API_KEY}"
         }
       },
-      "projectTypes": ["Web", "API", "FullStack"]
+      "projectTypes": ["web", "api", "fullstack"]
     },
     {
       "name": "agentops",
@@ -319,7 +319,7 @@
           "AGENTOPS_API_KEY": "${AGENTOPS_API_KEY}"
         }
       },
-      "projectTypes": ["API", "FullStack"]
+      "projectTypes": ["api", "fullstack"]
     },
     {
       "name": "2slides",
@@ -332,7 +332,7 @@
         "command": "npx",
         "args": ["-y", "@2slides/mcp-server"]
       },
-      "projectTypes": ["Web", "FullStack"]
+      "projectTypes": ["web", "fullstack"]
     },
     {
       "name": "apollo-graphql",
@@ -348,7 +348,7 @@
           "APOLLO_KEY": "${APOLLO_KEY}"
         }
       },
-      "projectTypes": ["API", "FullStack"]
+      "projectTypes": ["api", "fullstack"]
     },
     {
       "name": "tavily",
@@ -363,7 +363,7 @@
           "TAVILY_API_KEY": "${TAVILY_API_KEY}"
         }
       },
-      "projectTypes": ["Web", "API", "FullStack"]
+      "projectTypes": ["web", "api", "fullstack"]
     },
     {
       "name": "jira",
@@ -379,7 +379,7 @@
           "JIRA_TOKEN": "${JIRA_TOKEN}"
         }
       },
-      "projectTypes": ["Web", "API", "FullStack"]
+      "projectTypes": ["web", "api", "fullstack"]
     },
     {
       "name": "mysql",
@@ -391,7 +391,7 @@
         "command": "npx",
         "args": ["-y", "@bytebase/dbhub", "--dsn", "mysql://${MYSQL_USER}:${MYSQL_PASS}@${MYSQL_HOST}:3306/${MYSQL_DB}"]
       },
-      "projectTypes": ["API", "FullStack"]
+      "projectTypes": ["api", "fullstack"]
     },
     {
       "name": "airwallex",
@@ -403,7 +403,7 @@
         "command": "npx",
         "args": ["-y", "@airwallex/developer-mcp"]
       },
-      "projectTypes": ["API", "FullStack"]
+      "projectTypes": ["api", "fullstack"]
     }
   ]
 }

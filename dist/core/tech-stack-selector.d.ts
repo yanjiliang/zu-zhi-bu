@@ -4,7 +4,7 @@ import { ProjectAnalysis, TechStackCategory, TechStackOption, TechStackRecommend
  */
 export interface ITechStackSelector {
     recommend(analysis: ProjectAnalysis): Promise<TechStackRecommendation>;
-    promptUserSelection(recommendations: TechStackRecommendation): Promise<Record<TechStackCategory, TechStackOption>>;
+    promptUserSelection(recommendations: TechStackRecommendation): Promise<Partial<Record<TechStackCategory, TechStackOption>>>;
 }
 /**
  * 每个项目类型需要的技术栈类别
@@ -38,7 +38,7 @@ export declare class TechStackSelector implements ITechStackSelector {
      * 交互式引导用户选择技术栈（程序化接口，UI 由 frontend-dev 负责）
      * 默认返回每个类别中 recommended 为 true 的选项
      */
-    promptUserSelection(recommendations: TechStackRecommendation): Promise<Record<TechStackCategory, TechStackOption>>;
+    promptUserSelection(recommendations: TechStackRecommendation): Promise<Partial<Record<TechStackCategory, TechStackOption>>>;
     /**
      * 格式化选项供 UI 展示
      */
@@ -46,7 +46,7 @@ export declare class TechStackSelector implements ITechStackSelector {
     /**
      * 应用用户选择
      */
-    applySelections(categories: TechStackRecommendation, selections: Record<string, string>): Record<TechStackCategory, TechStackOption>;
+    applySelections(categories: TechStackRecommendation, selections: Record<string, string>): Partial<Record<TechStackCategory, TechStackOption>>;
     /**
      * 获取项目类型所需的技术栈类别
      */

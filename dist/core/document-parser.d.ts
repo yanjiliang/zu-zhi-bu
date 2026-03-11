@@ -3,7 +3,7 @@ import { ProductDocument, DocumentFormat } from '../types';
  * 文档解析器接口
  */
 export interface IDocumentParser {
-    parse(filePath: string): Promise<ProductDocument>;
+    parse(input: string): Promise<ProductDocument>;
     detectFormat(filePath: string): DocumentFormat;
     isSupported(filePath: string): boolean;
 }
@@ -40,6 +40,10 @@ export declare class DocumentParser implements IDocumentParser {
      * 解析 URL（HTML 页面）
      */
     parseURL(url: string): Promise<ProductDocument>;
+    /**
+     * 检查是否为内网/私有地址
+     */
+    private isPrivateHost;
     /**
      * 解析 HTML 文件
      */

@@ -1,5 +1,5 @@
 {
-  "name": "claude-project-init",
+  "name": "@yanlaosi/claude-init",
   "version": "0.1.0",
   "description": "AI-powered project initializer that reads product docs and generates CLAUDE.md",
   "main": "dist/index.js",
@@ -10,7 +10,7 @@
   "scripts": {
     "build": "tsc",
     "dev": "ts-node src/bin/claude-project-init.ts",
-    "lint": "eslint src/**/*.ts",
+    "lint": "eslint 'src/**/*.ts'",
     "test": "jest",
     "prepublishOnly": "npm run build"
   },
@@ -26,15 +26,23 @@
     "claude-md"
   ],
   "author": "laosi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yanjiliang/zu-zhi-bu",
+    "directory": "claude-project-init"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "license": "MIT",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
-    "chalk": "^5.3.0",
+    "chalk": "^4.1.2",
     "cheerio": "^1.0.0",
     "commander": "^12.1.0",
-    "inquirer": "^9.3.0",
+    "inquirer": "^8.2.6",
     "marked": "^14.0.0",
-    "ora": "^8.1.0",
+    "ora": "^5.4.1",
     "pdf-parse": "^1.1.1"
   },
   "devDependencies": {

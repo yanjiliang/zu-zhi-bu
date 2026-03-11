@@ -7,15 +7,17 @@ import { ISkillsMatcher } from './skills-matcher';
 export declare class SkillsMatcher implements ISkillsMatcher {
     private skills;
     private registryPath;
+    private loadingPromise;
     constructor(registryPath?: string);
     /**
      * 从 JSON 文件加载 Skills 注册表
      */
     loadRegistry(): Promise<void>;
+    private _doLoadRegistry;
     /**
      * 根据项目分析和用户选择匹配推荐的 Skills
      */
-    match(analysis: ProjectAnalysis, _selections: Partial<UserSelections>): Promise<Skill[]>;
+    match(analysis: ProjectAnalysis, selections: Partial<UserSelections>): Promise<Skill[]>;
     /**
      * 直接返回推荐列表（交互式选择由 CLI 层处理）
      */

@@ -1,11 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ArchitectureAnalyzer = void 0;
-class ArchitectureAnalyzer {
-    async analyze(_document) {
-        // TODO: 替换为真实的 Claude API 调用
-        throw new Error('ArchitectureAnalyzer 尚未实现。请等待 Task #3 完成后替换此 stub。');
-    }
-}
-exports.ArchitectureAnalyzer = ArchitectureAnalyzer;
+/**
+ * ArchitectureAnalyzer 实现 - 重新导出完整实现
+ */
+var architecture_analyzer_1 = require("./architecture-analyzer");
+Object.defineProperty(exports, "ArchitectureAnalyzer", { enumerable: true, get: function () { return architecture_analyzer_1.ArchitectureAnalyzer; } });
 //# sourceMappingURL=architecture-analyzer-impl.js.map

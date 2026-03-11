@@ -149,7 +149,7 @@ export interface UserSelections {
     /** 选定的架构方案 */
     architecture: ArchitectureOption;
     /** 选定的技术栈（每个类别一个） */
-    techStack: Record<TechStackCategory, TechStackOption>;
+    techStack: Partial<Record<TechStackCategory, TechStackOption>>;
     /** 选定的 MCP 服务器 */
     mcpServers: MCPServer[];
     /** 选定的 Skills */
@@ -169,22 +169,22 @@ export interface MCPServer {
     /** 远程 URL（HTTP 模式时） */
     url?: string;
     /** 传输方式 */
-    transport?: MCPTransport | 'sse';
+    transport?: MCPTransport;
     /** 描述 */
     description: string;
     /** 分类标签 */
     tags: string[];
     /** 使用场景 */
-    useCases: string[];
+    useCases?: string[];
     /** MCP 配置模板 */
     configTemplate: MCPServerConfigTemplate;
     /** 适用的项目类型 */
-    projectTypes: string[];
+    projectTypes?: string[];
 }
 /**
  * MCP 传输方式
  */
-export type MCPTransport = 'stdio' | 'http';
+export type MCPTransport = 'stdio' | 'http' | 'sse';
 /**
  * MCP 服务器配置模板
  * 支持 stdio 和 HTTP 两种模式

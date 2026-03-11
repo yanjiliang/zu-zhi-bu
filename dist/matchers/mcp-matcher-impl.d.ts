@@ -7,11 +7,13 @@ import { IMCPMatcher } from './mcp-matcher';
 export declare class MCPMatcher implements IMCPMatcher {
     private servers;
     private registryPath;
+    private loadingPromise;
     constructor(registryPath?: string);
     /**
      * 从 JSON 文件加载 MCP 注册表
      */
     loadRegistry(): Promise<void>;
+    private _doLoadRegistry;
     /**
      * 根据项目分析和用户选择匹配推荐的 MCP 服务器
      */

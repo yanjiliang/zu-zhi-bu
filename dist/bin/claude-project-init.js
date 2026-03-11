@@ -42,12 +42,29 @@ const inquirer_1 = __importDefault(require("inquirer"));
 const ora_1 = __importDefault(require("ora"));
 const chalk_1 = __importDefault(require("chalk"));
 const fs = __importStar(require("fs/promises"));
+const fs_1 = require("fs");
 const path = __importStar(require("path"));
 const types_1 = require("../types");
 // ============================================================
-// 版本信息
+// 自定义错误类
 // ============================================================
-const VERSION = '0.1.0';
+class CLIError extends Error {
+    exitCode;
+    constructor(message, exitCode = 1) {
+        super(message);
+        this.exitCode = exitCode;
+        this.name = 'CLIError';
+    }
+}
+// ============================================================
+// 版本信息（从 package.json 动态读取）
+// ============================================================
+const pkg = JSON.parse((0, fs_1.readFileSync)(path.join(__dirname, '../../package.json'), 'utf-8'));
+const VERSION = pkg.version;
+// ============================================================
+// 文档路径校验常量
+// ============================================================
+const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 // ============================================================
 // UI 辅助函数
 // ============================================================
@@ -81,6 +98,42 @@ const TECH_STACK_LABELS = {
     [types_1.TechStackCategory.Testing]: '测试框架',
 };
 // ============================================================
+// 文档路径安全校验
+// ============================================================
+function validateDocumentPath(docPath) {
+    // URL 输入：只允许 http/https
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(docPath)) {
+        const url = new URL(docPath);
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+            throw new CLIError(`不支持的 URL scheme：${url.protocol}，仅支持 http 和 https`);
+        }
+        return;
+    }
+    // 本地文件校验
+    const resolvedPath = path.resolve(docPath);
+    if (!(0, fs_1.existsSync)(resolvedPath)) {
+        throw new CLIError(`文件不存在：${resolvedPath}`);
+    }
+    const stat = (0, fs_1.statSync)(resolvedPath);
+    if (!stat.isFile()) {
+        throw new CLIError(`路径不是文件：${resolvedPath}`);
+    }
+    if (stat.size > MAX_FILE_SIZE_BYTES) {
+        const sizeMB = (stat.size / (1024 * 1024)).toFixed(1);
+        throw new CLIError(`文件过大（${sizeMB}MB），最大支持 50MB`);
+    }
+}
+// ============================================================
+// --output 路径校验
+// ============================================================
+function validateOutputPath(outputPath) {
+    const resolved = path.resolve(outputPath);
+    const cwd = process.cwd();
+    if (!resolved.startsWith(cwd + path.sep) && resolved !== cwd) {
+        throw new CLIError(`输出路径必须在当前工作目录范围内：${cwd}\n  实际路径：${resolved}`);
+    }
+}
+// ============================================================
 // 核心交互流程
 // ============================================================
 /**
@@ -88,6 +141,7 @@ const TECH_STACK_LABELS = {
  */
 async function promptDocumentInput(docPathArg) {
     if (docPathArg) {
+        validateDocumentPath(docPathArg);
         return docPathArg;
     }
     const { docPath } = await inquirer_1.default.prompt([
@@ -99,7 +153,13 @@ async function promptDocumentInput(docPathArg) {
             validate: (input) => {
                 if (!input.trim())
                     return '请输入文档路径';
-                return true;
+                try {
+                    validateDocumentPath(input.trim());
+                    return true;
+                }
+                catch (err) {
+                    return err instanceof CLIError ? err.message : String(err);
+                }
             },
         },
     ]);
@@ -118,7 +178,7 @@ async function parseDocument(docPath, parser) {
     catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         spinner.fail(`文档解析失败：${message}`);
-        process.exit(1);
+        throw new CLIError(`文档解析失败：${message}`);
     }
 }
 /**
@@ -134,7 +194,7 @@ async function analyzeDocument(doc, analyzer) {
     catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         spinner.fail(`AI 分析失败：${message}`);
-        process.exit(1);
+        throw new CLIError(`AI 分析失败：${message}`);
     }
 }
 /**
@@ -326,14 +386,21 @@ async function previewAndGenerate(claudeMdContent, outputPath, autoConfirm) {
     catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         spinner.fail(`写入失败：${message}`);
-        process.exit(1);
+        throw new CLIError(`写入失败：${message}`);
     }
 }
 // ============================================================
 // 主程序
 // ============================================================
 async function run(docPathArg, options) {
+    // SIGINT 信号处理
+    process.on('SIGINT', () => {
+        console.log('\n已取消操作');
+        process.exit(0);
+    });
     showBanner();
+    // 验证 --output 路径
+    validateOutputPath(options.output);
     // 延迟导入核心模块（等 Task #3, #4, #5 实现后可用）
     let DocumentParserImpl;
     let ArchitectureAnalyzerImpl;
@@ -344,41 +411,66 @@ async function run(docPathArg, options) {
         const coreMod = await Promise.resolve().then(() => __importStar(require('../core/document-parser-impl')));
         DocumentParserImpl = coreMod.DocumentParser;
     }
-    catch {
-        console.error(chalk_1.default.red('错误：文档解析模块未实现。请确保 Task #3 已完成。'));
-        process.exit(1);
+    catch (err) {
+        if (err instanceof Error && 'code' in err && err.code === 'MODULE_NOT_FOUND') {
+            throw new CLIError('文档解析模块未实现。请确保 Task #3 已完成。');
+        }
+        if (options.verbose) {
+            console.error(chalk_1.default.gray(`加载文档解析模块时出错：${err instanceof Error ? err.stack || err.message : String(err)}`));
+        }
+        throw err;
     }
     try {
         const coreMod = await Promise.resolve().then(() => __importStar(require('../core/architecture-analyzer-impl')));
         ArchitectureAnalyzerImpl = coreMod.ArchitectureAnalyzer;
     }
-    catch {
-        console.error(chalk_1.default.red('错误：架构分析模块未实现。请确保 Task #3 已完成。'));
-        process.exit(1);
+    catch (err) {
+        if (err instanceof Error && 'code' in err && err.code === 'MODULE_NOT_FOUND') {
+            throw new CLIError('架构分析模块未实现。请确保 Task #3 已完成。');
+        }
+        if (options.verbose) {
+            console.error(chalk_1.default.gray(`加载架构分析模块时出错：${err instanceof Error ? err.stack || err.message : String(err)}`));
+        }
+        throw err;
     }
     try {
         const matcherMod = await Promise.resolve().then(() => __importStar(require('../matchers/mcp-matcher-impl')));
         MCPMatcherImpl = matcherMod.MCPMatcher;
     }
-    catch {
-        console.error(chalk_1.default.red('错误：MCP 匹配模块未实现。请确保 Task #4 已完成。'));
-        process.exit(1);
+    catch (err) {
+        if (err instanceof Error && 'code' in err && err.code === 'MODULE_NOT_FOUND') {
+            throw new CLIError('MCP 匹配模块未实现。请确保 Task #4 已完成。');
+        }
+        if (options.verbose) {
+            console.error(chalk_1.default.gray(`加载 MCP 匹配模块时出错：${err instanceof Error ? err.stack || err.message : String(err)}`));
+        }
+        throw err;
     }
     try {
         const matcherMod = await Promise.resolve().then(() => __importStar(require('../matchers/skills-matcher-impl')));
         SkillsMatcherImpl = matcherMod.SkillsMatcher;
     }
-    catch {
-        console.error(chalk_1.default.red('错误：Skills 匹配模块未实现。请确保 Task #4 已完成。'));
-        process.exit(1);
+    catch (err) {
+        if (err instanceof Error && 'code' in err && err.code === 'MODULE_NOT_FOUND') {
+            throw new CLIError('Skills 匹配模块未实现。请确保 Task #4 已完成。');
+        }
+        if (options.verbose) {
+            console.error(chalk_1.default.gray(`加载 Skills 匹配模块时出错：${err instanceof Error ? err.stack || err.message : String(err)}`));
+        }
+        throw err;
     }
     try {
         const genMod = await Promise.resolve().then(() => __importStar(require('../generators/claude-md-generator-impl')));
         ClaudeMdGeneratorImpl = genMod.ClaudeMdGenerator;
     }
-    catch {
-        console.error(chalk_1.default.red('错误：CLAUDE.md 生成模块未实现。请确保 Task #5 已完成。'));
-        process.exit(1);
+    catch (err) {
+        if (err instanceof Error && 'code' in err && err.code === 'MODULE_NOT_FOUND') {
+            throw new CLIError('CLAUDE.md 生成模块未实现。请确保 Task #5 已完成。');
+        }
+        if (options.verbose) {
+            console.error(chalk_1.default.gray(`加载 CLAUDE.md 生成模块时出错：${err instanceof Error ? err.stack || err.message : String(err)}`));
+        }
+        throw err;
     }
     const autoConfirm = options.yes;
     // Step 1 & 2: 获取文档路径 & 解析
@@ -464,9 +556,13 @@ program
         await run(docPath, options);
     }
     catch (err) {
+        if (err instanceof CLIError) {
+            console.error(chalk_1.default.red(`\n错误：${err.message}`));
+            process.exit(err.exitCode);
+        }
         const message = err instanceof Error ? err.message : String(err);
-        console.error(chalk_1.default.red(`\n错误：${message}`));
-        if (options.verbose && err instanceof Error && err.stack) {
+        console.error(chalk_1.default.red(`\n未知错误：${message}`));
+        if (err instanceof Error && err.stack) {
             console.error(chalk_1.default.gray(err.stack));
         }
         process.exit(1);

@@ -13,7 +13,7 @@ export interface ITechStackSelector {
   recommend(analysis: ProjectAnalysis): Promise<TechStackRecommendation>;
   promptUserSelection(
     recommendations: TechStackRecommendation
-  ): Promise<Record<TechStackCategory, TechStackOption>>;
+  ): Promise<Partial<Record<TechStackCategory, TechStackOption>>>;
 }
 
 /**
@@ -91,7 +91,7 @@ export class TechStackSelector implements ITechStackSelector {
    */
   async promptUserSelection(
     recommendations: TechStackRecommendation
-  ): Promise<Record<TechStackCategory, TechStackOption>> {
+  ): Promise<Partial<Record<TechStackCategory, TechStackOption>>> {
     const selections: Partial<Record<TechStackCategory, TechStackOption>> = {};
 
     for (const category of Object.values(TechStackCategory)) {
@@ -102,7 +102,7 @@ export class TechStackSelector implements ITechStackSelector {
       }
     }
 
-    return selections as Record<TechStackCategory, TechStackOption>;
+    return selections;
   }
 
   /**
@@ -137,7 +137,7 @@ export class TechStackSelector implements ITechStackSelector {
   applySelections(
     categories: TechStackRecommendation,
     selections: Record<string, string>
-  ): Record<TechStackCategory, TechStackOption> {
+  ): Partial<Record<TechStackCategory, TechStackOption>> {
     const result: Partial<Record<TechStackCategory, TechStackOption>> = {};
 
     for (const category of Object.values(TechStackCategory)) {
@@ -156,7 +156,7 @@ export class TechStackSelector implements ITechStackSelector {
       result[category] = options.find((o) => o.recommended) || options[0];
     }
 
-    return result as Record<TechStackCategory, TechStackOption>;
+    return result;
   }
 
   /**

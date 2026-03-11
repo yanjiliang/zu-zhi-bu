@@ -149,9 +149,14 @@ class ClaudeMdGenerator {
      * 写入 CLAUDE.md 到指定路径
      */
     async writeToFile(content, outputPath) {
-        const dir = path.dirname(outputPath);
+        const resolvedPath = path.resolve(outputPath);
+        const cwd = process.cwd();
+        if (!resolvedPath.startsWith(cwd + path.sep) && resolvedPath !== cwd) {
+            throw new Error(`输出路径 "${resolvedPath}" 不在当前工作目录 "${cwd}" 内，拒绝写入`);
+        }
+        const dir = path.dirname(resolvedPath);
         await fs.mkdir(dir, { recursive: true });
-        await fs.writeFile(outputPath, content, 'utf-8');
+        await fs.writeFile(resolvedPath, content, 'utf-8');
     }
     // ============================================================
     // 各章节构建方法
@@ -224,7 +229,7 @@ class ClaudeMdGenerator {
             lines.push('npm run dev');
             lines.push('```');
         }
-        else if (isPython) {
+        if (isPython) {
             lines.push('```bash');
             lines.push('# 创建虚拟环境');
             lines.push('python -m venv venv');

@@ -455,6 +455,7 @@ describe('DocumentParser (real implementation)', () => {
       global.fetch = jest.fn().mockResolvedValue({
         text: () => Promise.resolve('<html><head><title>Test Page</title></head><body><h1>Hello</h1><p>World</p></body></html>'),
         ok: true,
+        headers: { get: () => null },
       }) as jest.Mock;
     });
 
@@ -465,7 +466,7 @@ describe('DocumentParser (real implementation)', () => {
     it('should fetch and parse HTML from URL', async () => {
       const doc = await realParser.parse('https://example.com/spec.html');
 
-      expect(global.fetch).toHaveBeenCalledWith('https://example.com/spec.html');
+      expect(global.fetch).toHaveBeenCalledWith('https://example.com/spec.html', expect.objectContaining({ signal: expect.anything() }));
       expect(doc.format).toBe(DocumentFormat.HTML);
       expect(doc.title).toBe('Test Page');
     });
@@ -474,6 +475,7 @@ describe('DocumentParser (real implementation)', () => {
       global.fetch = jest.fn().mockResolvedValue({
         ok: false,
         status: 404,
+        headers: { get: () => null },
       }) as jest.Mock;
 
       await expect(realParser.parse('https://example.com/404')).rejects.toThrow('Failed to fetch URL');

@@ -96,7 +96,7 @@ class MockMCPMatcher implements IMCPMatcher {
     }
 
     const matched = this.registry.filter((server) =>
-      server.projectTypes.includes(analysis.projectType)
+      server.projectTypes?.includes(analysis.projectType)
     );
 
     const keywords = [

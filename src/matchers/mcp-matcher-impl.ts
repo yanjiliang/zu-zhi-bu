@@ -29,6 +29,7 @@ interface ScoredMCPServer {
 export class MCPMatcher implements IMCPMatcher {
   private servers: MCPServer[] = [];
   private registryPath: string;
+  private loadingPromise: Promise<void> | null = null;
 
   constructor(registryPath?: string) {
     this.registryPath = registryPath ?? path.resolve(
@@ -40,8 +41,37 @@ export class MCPMatcher implements IMCPMatcher {
    * 从 JSON 文件加载 MCP 注册表
    */
   async loadRegistry(): Promise<void> {
-    const raw = await fs.readFile(this.registryPath, 'utf-8');
-    const registry: MCPRegistry = JSON.parse(raw);
+    if (this.loadingPromise) {
+      return this.loadingPromise;
+    }
+    this.loadingPromise = this._doLoadRegistry();
+    try {
+      await this.loadingPromise;
+    } catch (err) {
+      this.loadingPromise = null;
+      throw err;
+    }
+  }
+
+  private async _doLoadRegistry(): Promise<void> {
+    let raw: string;
+    try {
+      raw = await fs.readFile(this.registryPath, 'utf-8');
+    } catch (err) {
+      throw new Error(`无法读取 MCP 注册表文件 "${this.registryPath}": ${(err as Error).message}`);
+    }
+
+    let registry: MCPRegistry;
+    try {
+      registry = JSON.parse(raw);
+    } catch (err) {
+      throw new Error(`MCP 注册表 JSON 解析失败 "${this.registryPath}": ${(err as Error).message}`);
+    }
+
+    if (!registry.mcpServers && !registry.servers) {
+      throw new Error(`MCP 注册表格式无效: 缺少 "mcpServers" 或 "servers" 数组`);
+    }
+
     this.servers = registry.mcpServers ?? registry.servers ?? [];
   }
 
@@ -94,9 +124,21 @@ export class MCPMatcher implements IMCPMatcher {
     const selectedTechNames = this.extractTechNames(selections);
     for (const techName of selectedTechNames) {
       const lowerTech = techName.toLowerCase();
-      const tagMatch = server.tags.some((tag) =>
-        tag.toLowerCase().includes(lowerTech) || lowerTech.includes(tag.toLowerCase())
-      );
+      const tagMatch = server.tags.some((tag) => {
+        const lowerTag = tag.toLowerCase();
+        // 完全匹配
+        if (lowerTag === lowerTech) return true;
+        // 全词匹配（使用 word boundary）
+        const tagRegex = new RegExp(`\\b${lowerTag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+        const techRegex = new RegExp(`\\b${lowerTech.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+        if (tagRegex.test(lowerTech) || techRegex.test(lowerTag)) return true;
+        // 包含匹配但长度差不超过3
+        if (
+          (lowerTag.includes(lowerTech) || lowerTech.includes(lowerTag)) &&
+          Math.abs(lowerTag.length - lowerTech.length) <= 3
+        ) return true;
+        return false;
+      });
       if (tagMatch) {
         score += 5;
         matchReasons.push(`技术栈匹配: ${techName}`);

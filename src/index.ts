@@ -55,18 +55,36 @@ export async function initProject(options: CLIOptions): Promise<string> {
   const { ClaudeMdGenerator } = await import('./generators/claude-md-generator-impl');
 
   // 1. 解析文档
-  const parser = new DocumentParser();
-  const doc = await parser.parse(options.input);
+  let doc;
+  try {
+    const parser = new DocumentParser();
+    doc = await parser.parse(options.input);
+  } catch (e) {
+    throw new Error(
+      `Failed to parse document "${options.input}": ${e instanceof Error ? e.message : String(e)}`
+    );
+  }
 
   // 2. AI 分析
-  const analyzer = new ArchitectureAnalyzer();
-  const analysis = await analyzer.analyze(doc);
+  let analysis;
+  try {
+    const analyzer = new ArchitectureAnalyzer();
+    analysis = await analyzer.analyze(doc);
+  } catch (e) {
+    throw new Error(
+      `Failed to analyze document: ${e instanceof Error ? e.message : String(e)}`
+    );
+  }
 
   // 3. 自动选择推荐方案
+  if (!analysis.architectureOptions || analysis.architectureOptions.length === 0) {
+    throw new Error('AI analysis returned no architecture options');
+  }
+
   const architecture = analysis.architectureOptions.find(o => o.recommended)
     || analysis.architectureOptions[0];
 
-  const techStack = {} as Record<TechStackCategory, TechStackOption>;
+  const techStack: Partial<Record<TechStackCategory, TechStackOption>> = {};
   const categories = Object.values(TechStackCategory);
   for (const category of categories) {
     const opts = analysis.recommendedStack[category];
@@ -83,33 +101,52 @@ export async function initProject(options: CLIOptions): Promise<string> {
 
   let mcpServers: MCPServer[] = [];
   if (options.mcp) {
-    const mcpMatcher = new MCPMatcher();
-    await mcpMatcher.loadRegistry();
-    mcpServers = await mcpMatcher.match(analysis, partialSelections);
+    try {
+      const mcpMatcher = new MCPMatcher();
+      await mcpMatcher.loadRegistry();
+      mcpServers = await mcpMatcher.match(analysis, partialSelections);
+    } catch (e) {
+      throw new Error(
+        `Failed to match MCP servers: ${e instanceof Error ? e.message : String(e)}`
+      );
+    }
   }
 
   let skills: Skill[] = [];
   if (options.skills) {
-    const skillsMatcher = new SkillsMatcher();
-    await skillsMatcher.loadRegistry();
-    skills = await skillsMatcher.match(analysis, partialSelections);
+    try {
+      const skillsMatcher = new SkillsMatcher();
+      await skillsMatcher.loadRegistry();
+      skills = await skillsMatcher.match(analysis, partialSelections);
+    } catch (e) {
+      throw new Error(
+        `Failed to match Skills: ${e instanceof Error ? e.message : String(e)}`
+      );
+    }
   }
 
   // 5. 生成 CLAUDE.md
-  const generator = new ClaudeMdGenerator();
-  const content = await generator.generate({
-    analysis,
-    selections: {
-      architecture,
-      techStack,
-      mcpServers,
-      skills,
-      customConfig: {},
-    },
-    outputPath: options.output,
-    includeMcpConfig: options.mcp,
-    includeSkillsConfig: options.skills,
-  });
+  let content;
+  try {
+    const generator = new ClaudeMdGenerator();
+    content = await generator.generate({
+      analysis,
+      selections: {
+        architecture,
+        techStack,
+        mcpServers,
+        skills,
+        customConfig: {},
+      },
+      outputPath: options.output,
+      includeMcpConfig: options.mcp,
+      includeSkillsConfig: options.skills,
+    });
+  } catch (e) {
+    throw new Error(
+      `Failed to generate CLAUDE.md: ${e instanceof Error ? e.message : String(e)}`
+    );
+  }
 
   // 6. 写入文件
   const fs = await import('fs/promises');
