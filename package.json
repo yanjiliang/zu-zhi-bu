@@ -1,6 +1,6 @@
 {
   "name": "@yanlaosi/claude-init",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "AI-powered project initializer that reads product docs and generates CLAUDE.md",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
